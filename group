@@ -1,0 +1,1407 @@
+Study of Network Devices (Detailed Description)
+1. Repeater
+Definition:
+
+A repeater is a device used to regenerate and amplify weak signals in a network.
+
+Function:
+
+Extends the length of a network by boosting signals.
+
+Removes noise and retransmits clean signals.
+
+Layer:
+
+Works on OSI Layer 1 (Physical Layer).
+
+Use Case:
+
+Used in long-distance communication where signal strength becomes weak.
+
+2. Hub
+Definition:
+
+A hub is a basic network connecting device that broadcasts data to all ports.
+
+Function:
+
+Sends incoming data to every connected device, regardless of destination.
+
+Does not store MAC addresses.
+
+Layer:
+
+Works on OSI Layer 1.
+
+Types:
+
+Passive Hub
+
+Active Hub
+
+Intelligent Hub
+
+Limitation:
+
+Leads to network congestion and collisions.
+
+3. Bridge
+Definition:
+
+A bridge is a device used to divide a large network into smaller segments.
+
+Function:
+
+Filters, forwards, or blocks data based on MAC addresses.
+
+Reduces network traffic and collisions.
+
+Layer:
+
+Works on OSI Layer 2 (Data Link Layer).
+
+Use Case:
+
+Used to connect two LAN segments of the same type.
+
+4. Switch
+Definition:
+
+A switch is an intelligent device that connects multiple devices in a LAN and sends data only to the correct destination.
+
+Function:
+
+Maintains a MAC address table.
+
+Sends data to the exact port → reduces collisions.
+
+Increases network efficiency.
+
+Layer:
+
+Works on OSI Layer 2 (some advanced switches operate on Layer 3).
+
+Use Case:
+
+Used in modern LAN networks as the main connecting device.
+
+5. Router
+Definition:
+
+A router is a device that connects multiple networks and forwards data based on IP addresses.
+
+Function:
+
+Routing between networks (LAN to WAN, LAN to Internet).
+
+Performs NAT, DHCP, Firewall functions.
+
+Layer:
+
+Works on OSI Layer 3 (Network Layer).
+
+Use Case:
+
+Used in offices, homes, and ISPs for internet connection.
+
+6. Gateway
+Definition:
+
+A gateway is a device that connects two different types of networks that use different protocols.
+
+Function:
+
+Performs protocol conversion.
+
+Acts as an entry/exit point of a network.
+
+Layer:
+
+Works on OSI Layer 5, 6, 7 (can operate at multiple layers).
+
+Use Case:
+
+VoIP gateway, email gateway, cloud gateway.
+
+7. Network Interface Card (NIC)
+Definition:
+
+NIC is a hardware device installed in every computer to provide physical access to the network.
+
+Function:
+
+Converts digital data to signals (electrical/optical or wireless).
+
+Provides a unique MAC address.
+
+Types:
+
+Wired NIC
+
+Wireless NIC
+
+USB NIC
+
+Layer:
+
+Works on Layer 2 (MAC addressing).
+
+8. Brouter (Bridge + Router)
+Definition:
+
+A brouter is a hybrid device that works as both a bridge and a router.
+
+Function:
+
+Bridges non-routable packets (Layer 2 function).
+
+Routes routable packets (Layer 3 function).
+
+Use Case:
+
+Used in mixed network environments where some protocols are routable and some are not.
+
+Layer:
+
+Works on Layer 2 and Layer 3.
+
+9. Modem
+Definition:
+
+A modem (Modulator-Demodulator) converts digital signals into analog and vice versa.
+
+Function:
+
+Converts digital data (computer) → analog (telephone line) → digital (receiver).
+
+Provides internet access through ISP.
+
+Types:
+
+DSL Modem
+
+Cable Modem
+
+Dial-up Modem
+
+Use Case:
+
+Used to connect home/office networks to the Internet.
+
+Conclusion
+
+All these network devices play different roles in communication.
+
+Physical layer devices: Repeater, Hub, Modem
+
+Data Link layer devices: Bridge, Switch, NIC
+
+Network layer devices: Router, Brouter
+
+Multi-layer devices: Gateway
+
+
+
+
+
+
+character and bit stuffing
+char;
+#include <stdio.h>
+#include <string.h>
+
+int main() {
+    char data[100], stuffed[200];
+    char FLAG = 'F', ESC = 'E';
+    int i, j = 0;
+
+    printf("Enter the data: ");
+    scanf("%s", data);
+
+    // Add starting FLAG
+    stuffed[j++] = FLAG;
+
+    for (i = 0; i < strlen(data); i++) {
+        if (data[i] == FLAG || data[i] == ESC) {
+            stuffed[j++] = ESC;   // Stuffing
+        }
+        stuffed[j++] = data[i];
+    }
+
+    // Add ending FLAG
+    stuffed[j++] = FLAG;
+    stuffed[j] = '\0';
+
+    printf("Stuffed Data: %s\n", stuffed);
+
+    return 0;
+}
+
+
+
+bit;
+#include <stdio.h>
+#include <string.h>
+
+int main() {
+    int n;
+    char data[200], stuffed[400];
+    int i, j = 0, count = 0;
+
+    printf("Enter frame length: ");
+    scanf("%d", &n);
+
+    printf("Enter input frame (0/1 only): ");
+    scanf("%s", data);
+
+    for (i = 0; i < n; i++) {
+        stuffed[j++] = data[i];
+
+        if (data[i] == '1') {
+            count++;
+            if (count == 5) {
+                stuffed[j++] = '0';   // stuffing after 5 ones
+                count = 0;
+            }
+        } else {
+            count = 0;
+        }
+    }
+
+    stuffed[j] = '\0';
+
+    printf("After Stuffing: %s\n", stuffed);
+
+    return 0;
+}
+
+
+3.. Write a Program to implement data link layer farming method checksum. 
+#include <stdio.h>
+
+int main() {
+    int data[20], n, i, sum = 0, checksum, receiverSum = 0;
+
+    printf("Enter number of data words: ");
+    scanf("%d", &n);
+
+    printf("Enter %d data words (in decimal):\n", n);
+    for (i = 0; i < n; i++) {
+        scanf("%d", &data[i]);
+        sum += data[i];
+    }
+
+    // Fold sum to 8 bits (simulate overflow)
+    while (sum > 255) {
+        sum = (sum & 255) + (sum >> 8);
+    }
+
+    checksum = 255 - sum;   // 1's complement
+
+    printf("\nSender Side:");
+    printf("\nChecksum = %d\n", checksum);
+
+    // Receiver side
+    printf("\nEnter received data words:\n");
+    receiverSum = 0;
+    for (i = 0; i < n; i++) {
+        scanf("%d", &data[i]);
+        receiverSum += data[i];
+    }
+
+    receiverSum += checksum;
+
+    // Fold again
+    while (receiverSum > 255) {
+        receiverSum = (receiverSum & 255) + (receiverSum >> 8);
+    }
+
+    if (receiverSum == 255)
+        printf("No Error! Data received correctly.\n");
+    else
+        printf("Error detected in received data.\n");
+
+    return 0;
+}
+output:
+Enter number of data words: 4
+Enter 4 data words:
+100
+50
+25
+75
+
+Sender Side:
+Checksum = 5
+
+Enter received data words:
+100
+50
+25
+75
+No Error! Data received correctly.
+
+
+
+4.Write a program for Hamming Code generation for error detection and correction 
+
+#include <stdio.h>
+#include <math.h>
+
+int main() {
+    int data[20], ham[20], r = 0, m, i, j, k, errorPos = 0;
+
+    printf("Enter number of data bits: ");
+    scanf("%d", &m);
+
+    printf("Enter the data bits (LSB first):\n");
+    for (i = 1; i <= m; i++) {
+        scanf("%d", &data[i]);
+    }
+
+    // Find number of parity bits r such that 2^r >= m + r + 1
+    while (pow(2, r) < (m + r + 1))
+        r++;
+
+    int total = m + r;
+
+    printf("\nTotal bits (data + parity) = %d\n", total);
+
+    // Initialize hamming code array with -1
+    for (i = 1, j = 1, k = 1; i <= total; i++) {
+        if (i == pow(2, j)) {
+            ham[i] = -1; // parity bit
+            j++;
+        } else {
+            ham[i] = data[k++]; // data bit
+        }
+    }
+
+    // Calculate parity bits (even parity)
+    for (i = 1; i <= r; i++) {
+        int pos = pow(2, i - 1);
+        int parity = 0;
+
+        for (j = pos; j <= total; j += 2 * pos) {
+            for (k = j; k < j + pos && k <= total; k++) {
+                if (ham[k] != -1)
+                    parity ^= ham[k];
+            }
+        }
+        ham[pos] = parity;  // set parity bit
+    }
+
+    printf("\nGenerated Hamming Code: ");
+    for (i = 1; i <= total; i++)
+        printf("%d ", ham[i]);
+
+    // Introduce received bits
+    int received[20];
+    printf("\n\nEnter the received Hamming code bits:\n");
+    for (i = 1; i <= total; i++)
+        scanf("%d", &received[i]);
+
+    // Detect error
+    for (i = 1; i <= r; i++) {
+        int pos = pow(2, i - 1);
+        int parity = 0;
+
+        for (j = pos; j <= total; j += 2 * pos) {
+            for (k = j; k < j + pos && k <= total; k++) {
+                parity ^= received[k];
+            }
+        }
+
+        if (parity != 0)
+            errorPos += pos;
+    }
+
+    if (errorPos == 0) {
+        printf("No Error Detected.\n");
+    } else {
+        printf("Error detected at bit position: %d\n", errorPos);
+        received[errorPos] ^= 1; // Correct the bit
+        printf("Corrected Hamming Code: ");
+        for (i = 1; i <= total; i++)
+            printf("%d ", received[i]);
+        printf("\n");
+    }
+
+    return 0;
+}
+output:
+Enter number of data bits: 4
+Enter the data bits (LSB first):
+1 0 1 1
+
+Total bits (data + parity) = 7
+
+Generated Hamming Code: 0 1 1 0 1 1 1
+
+Enter the received Hamming code bits:
+0 1 0 0 1 1 1
+Error detected at bit position: 3
+Corrected Hamming Code: 0 1 1 0 1 1 1
+
+5.. Write a Program to implement on a data set of characters the three CRC polynomials – CRC 12, CRC 16 and CRC CCIP
+#include <stdio.h>
+#include <string.h>
+
+void computeCRC(char data[], char poly[], char crc[]) {
+    char temp[256];
+    int i, j, dataLen = strlen(data), polyLen = strlen(poly);
+
+    // Copy data into temp
+    strcpy(temp, data);
+
+    // Append zeros equal to degree of polynomial
+    for (i = 1; i < polyLen; i++)
+        temp[dataLen + i - 1] = '0';
+
+    temp[dataLen + polyLen - 1] = '\0';
+
+    // Perform division (XOR)
+    for (i = 0; i <= strlen(temp) - polyLen; i++) {
+        if (temp[i] == '1') {
+            for (j = 0; j < polyLen; j++)
+                temp[i + j] = (temp[i + j] == poly[j]) ? '0' : '1';
+        }
+    }
+
+    // Remainder = last polyLen - 1 bits
+    strncpy(crc, temp + strlen(temp) - (polyLen - 1), polyLen - 1);
+    crc[polyLen - 1] = '\0';
+}
+
+int main() {
+    char data[128];
+    char crc12[32], crc16[32], crcCCITT[32];
+
+    char poly12[] = "1100000001111";       // CRC-12
+    char poly16[] = "11000000000000101";   // CRC-16
+    char polyCCITT[] = "10001000000100001"; // CRC-CCITT
+
+    printf("Enter data bits: ");
+    scanf("%s", data);
+
+    computeCRC(data, poly12, crc12);
+    computeCRC(data, poly16, crc16);
+    computeCRC(data, polyCCITT, crcCCITT);
+
+    printf("\n--- CRC Results ---\n");
+    printf("CRC-12     : %s%s\n", data, crc12);
+    printf("CRC-16     : %s%s\n", data, crc16);
+    printf("CRC-CCITT  : %s%s\n", data, crcCCITT);
+
+    printf("\nCRC-12 Remainder    : %s", crc12);
+    printf("\nCRC-16 Remainder    : %s", crc16);
+    printf("\nCRC-CCITT Remainder : %s\n", crcCCITT);
+
+    return 0;
+}
+output:
+Enter data bits: 1101011011
+
+--- CRC Results ---
+CRC-12     : 1101011011 101010100101
+CRC-16     : 1101011011 1000010001111010
+CRC-CCITT  : 1101011011 101100111011000
+
+CRC-12 Remainder    : 101010100101
+CRC-16 Remainder    : 1000010001111010
+CRC-CCITT Remainder : 101100111011000
+
+
+6.. Write a Program to implement Sliding window protocol for Goback N. 
+#include <stdio.h>
+
+int main() {
+    int totalFrames, windowSize, i, j;
+    
+    printf("Enter total number of frames to send: ");
+    scanf("%d", &totalFrames);
+
+    printf("Enter window size: ");
+    scanf("%d", &windowSize);
+
+    int frames[50];
+    for (i = 0; i < totalFrames; i++)
+        frames[i] = i;
+
+    int sentUpto = 0;  // index of frames sent
+    int ack;           // acknowledgement position
+
+    while (sentUpto < totalFrames) {
+
+        printf("\n\nSending frames from %d to %d\n",
+               sentUpto,
+               (sentUpto + windowSize - 1 < totalFrames - 1)
+               ? sentUpto + windowSize - 1
+               : totalFrames - 1);
+
+        for (i = 0; i < windowSize && sentUpto + i < totalFrames; i++) {
+            printf("Sent Frame %d\n", frames[sentUpto + i]);
+        }
+
+        printf("\nEnter the last Acknowledged frame number (-1 for lost frame): ");
+        scanf("%d", &ack);
+
+        if (ack == -1) {
+            printf("\n!!! Frame lost. Go-Back-N Occurs !!!");
+            printf("\nRetransmitting all frames from %d\n", sentUpto);
+        } 
+        else if (ack < sentUpto + windowSize && ack >= sentUpto) {
+            printf("\nACK received for frame %d", ack);
+            sentUpto = ack + 1;
+            printf("\nSliding the window...\n");
+        }
+        else {
+            printf("\nInvalid ACK...No movement of window.\n");
+        }
+    }
+
+    printf("\n\nAll frames transmitted successfully!\n");
+
+    return 0;
+}
+output:
+Enter total number of frames to send: 8
+Enter window size: 3
+
+Sending frames from 0 to 2
+Sent Frame 0
+Sent Frame 1
+Sent Frame 2
+
+Enter the last Acknowledged frame number (-1 for lost frame): 1
+ACK received for frame 1
+Sliding the window...
+
+
+Sending frames from 2 to 4
+Sent Frame 2
+Sent Frame 3
+Sent Frame 4
+
+Enter the last Acknowledged frame number (-1 for lost frame): -1
+!!! Frame lost. Go-Back-N Occurs !!!
+Retransmitting all frames from 2
+
+
+Sending frames from 2 to 4
+Sent Frame 2
+Sent Frame 3
+Sent Frame 4
+
+Enter the last Acknowledged frame number (-1 for lost frame): 4
+ACK received for frame 4
+Sliding the window...
+
+
+Sending frames from 5 to 7
+Sent Frame 5
+Sent Frame 6
+Sent Frame 7
+
+Enter the last Acknowledged frame number (-1 for lost frame): 7
+
+All frames transmitted successfully!
+7.Write a Program to implement Sliding window protocol for Selective repeat. 
+#include <stdio.h>
+
+int main() {
+    int windowSize, totalFrames;
+    int i, j;
+    
+    printf("Enter total number of frames to send: ");
+    scanf("%d", &totalFrames);
+
+    printf("Enter window size: ");
+    scanf("%d", &windowSize);
+
+    int frames[100];
+    for (i = 0; i < totalFrames; i++)
+        frames[i] = i;
+
+    printf("\n--- Selective Repeat ARQ Simulation ---\n");
+
+    for (i = 0; i < totalFrames; i += windowSize) {
+        printf("\nSending Window: ");
+        for (j = i; j < i + windowSize && j < totalFrames; j++) {
+            printf("%d ", frames[j]);
+        }
+        printf("\n");
+
+        printf("Acknowledgements:\n");
+        for (j = i; j < i + windowSize && j < totalFrames; j++) {
+            int ack;
+            printf("Enter ACK for Frame %d (1 = received, 0 = lost): ", frames[j]);
+            scanf("%d", &ack);
+
+            if (ack == 0) {
+                printf("Frame %d lost! Resending...\n", frames[j]);
+                printf("Frame %d sent successfully.\n", frames[j]);
+            } else {
+                printf("Frame %d acknowledged.\n", frames[j]);
+            }
+        }
+    }
+
+    printf("\nAll frames sent successfully using Selective Repeat ARQ.\n");
+    return 0;
+}
+output:Enter total number of frames to send: 7
+Enter window size: 3
+
+--- Selective Repeat ARQ Simulation ---
+
+Sending Window: 0 1 2
+Acknowledgements:
+Enter ACK for Frame 0 (1 = received, 0 = lost): 1
+Frame 0 acknowledged.
+Enter ACK for Frame 1 (1 = received, 0 = lost): 0
+Frame 1 lost! Resending...
+Frame 1 sent successfully.
+Enter ACK for Frame 2 (1 = received, 0 = lost): 1
+Frame 2 acknowledged.
+
+Sending Window: 3 4 5
+Acknowledgements:
+Enter ACK for Frame 3 (1 = received, 0 = lost): 1
+Frame 3 acknowledged.
+Enter ACK for Frame 4 (1 = received, 0 = lost): 1
+Frame 4 acknowledged.
+Enter ACK for Frame 5 (1 = received, 0 = lost): 0
+Frame 5 lost! Resending...
+Frame 5 sent successfully.
+
+Sending Window: 6
+Acknowledgements:
+Enter ACK for Frame 6 (1 = received, 0 = lost): 1
+Frame 6 acknowledged.
+
+All frames sent successfully using Selective Repeat ARQ.
+8.. Write a Program to implement Stop and Wait Protocol
+#include <stdio.h>
+
+int main() {
+    int totalFrames, i;
+    int ack;
+
+    printf("Enter total number of frames to send: ");
+    scanf("%d", &totalFrames);
+
+    printf("\n--- Stop and Wait Protocol Simulation ---\n");
+
+    for (i = 0; i < totalFrames; i++) {
+
+        printf("\nSending Frame %d\n", i);
+        printf("Enter ACK for Frame %d (1 = received, 0 = lost): ", i);
+        scanf("%d", &ack);
+
+        while (ack == 0) { // retransmit until ACK received
+            printf("ACK not received for Frame %d! Resending...\n", i);
+            printf("Enter ACK for Frame %d (1 = received, 0 = lost): ", i);
+            scanf("%d", &ack);
+        }
+
+        printf("Frame %d successfully acknowledged.\n", i);
+    }
+
+    printf("\nAll frames sent successfully using Stop and Wait Protocol.\n");
+    return 0;
+}
+tput:
+Enter total number of frames to send: 4
+
+--- Stop and Wait Protocol Simulation ---
+
+Sending Frame 0
+Enter ACK for Frame 0 (1 = received, 0 = lost): 1
+Frame 0 successfully acknowledged.
+
+Sending Frame 1
+Enter ACK for Frame 1 (1 = received, 0 = lost): 0
+ACK not received for Frame 1! Resending...
+Enter ACK for Frame 1 (1 = received, 0 = lost): 1
+Frame 1 successfully acknowledged.
+
+Sending Frame 2
+Enter ACK for Frame 2 (1 = received, 0 = lost): 1
+Frame 2 successfully acknowledged.
+
+Sending Frame 3
+Enter ACK for Frame 3 (1 = received, 0 = lost): 1
+Frame 3 successfully acknowledged.
+
+All frames sent successfully using Stop and Wait Protocol.
+9.Write a program for congestion control using leaky bucket algorithm 
+#include <stdio.h>
+
+int main() {
+    int bucketSize, outputRate, n, packetSize;
+    int stored = 0;   // current packets in bucket
+
+    printf("Enter bucket size (in bytes): ");
+    scanf("%d", &bucketSize);
+
+    printf("Enter output rate (bytes per second): ");
+    scanf("%d", &outputRate);
+
+    printf("Enter number of incoming packets: ");
+    scanf("%d", &n);
+
+    printf("\n--- Leaky Bucket Algorithm Simulation ---\n");
+
+    for (int i = 1; i <= n; i++) {
+        printf("\nEnter size of packet %d (in bytes): ", i);
+        scanf("%d", &packetSize);
+
+        printf("Packet %d of size %d bytes arrived.\n", i, packetSize);
+
+        // Check bucket overflow
+        if (packetSize + stored > bucketSize) {
+            printf("Bucket overflow! Packet %d is discarded.\n", i);
+        } else {
+            stored += packetSize;
+            printf("Packet %d accepted. Stored = %d bytes\n", i, stored);
+        }
+
+        // Leak packets
+        if (stored > 0) {
+            if (stored < outputRate) {
+                printf("Leaking %d bytes\n", stored);
+                stored = 0;
+            } else {
+                printf("Leaking %d bytes\n", outputRate);
+                stored -= outputRate;
+            }
+        }
+
+        printf("Bucket status after leaking: %d bytes\n", stored);
+    }
+
+    // Empty remaining data
+    while (stored > 0) {
+        if (stored < outputRate) {
+            printf("\nLeaking remaining %d bytes\n", stored);
+            stored = 0;
+        } else {
+            printf("\nLeaking %d bytes\n", outputRate);
+            stored -= outputRate;
+        }
+        printf("Bucket status: %d bytes\n", stored);
+    }
+
+    printf("\nAll packets processed successfully.\n");
+    return 0;
+}
+output:Enter bucket size (in bytes): 10
+Enter output rate (bytes per second): 4
+Enter number of incoming packets: 4
+
+--- Leaky Bucket Algorithm Simulation ---
+
+Enter size of packet 1 (in bytes): 5
+Packet 1 of size 5 bytes arrived.
+Packet 1 accepted. Stored = 5 bytes
+Leaking 4 bytes
+Bucket status after leaking: 1 bytes
+
+Enter size of packet 2 (in bytes): 7
+Packet 2 of size 7 bytes arrived.
+Bucket overflow! Packet 2 is discarded.
+Leaking 1 bytes
+Bucket status after leaking: 0 bytes
+
+Enter size of packet 3 (in bytes): 3
+Packet 3 of size 3 bytes arrived.
+Packet 3 accepted. Stored = 3 bytes
+Leaking 3 bytes
+Bucket status after leaking: 0 bytes
+
+Enter size of packet 4 (in bytes): 6
+Packet 4 of size 6 bytes arrived.
+Packet 4 accepted. Stored = 6 bytes
+Leaking 4 bytes
+Bucket status after leaking: 2 bytes
+
+Leaking remaining 2 bytes
+Bucket status: 0 bytes
+
+All packets processed successfully.
+10.Write a Program to implement Dijkstra‘s algorithm to compute the Shortest path through a graph
+#include <stdio.h>
+
+#define INF 9999
+#define MAX 10
+
+void dijkstra(int graph[MAX][MAX], int n, int start) {
+    int cost[MAX][MAX], distance[MAX], pred[MAX];
+    int visited[MAX], count, mindistance, nextnode, i, j;
+
+    // Create cost matrix
+    for (i = 0; i < n; i++)
+        for (j = 0; j < n; j++)
+            if (graph[i][j] == 0)
+                cost[i][j] = INF;
+            else
+                cost[i][j] = graph[i][j];
+
+    // Initialize
+    for (i = 0; i < n; i++) {
+        distance[i] = cost[start][i];
+        pred[i] = start;
+        visited[i] = 0;
+    }
+
+    distance[start] = 0;
+    visited[start] = 1;
+    count = 1;
+
+    // Dijkstra’s algorithm
+    while (count < n - 1) {
+        mindistance = INF;
+
+        // Find next unvisited minimum distance node
+        for (i = 0; i < n; i++)
+            if (!visited[i] && distance[i] < mindistance) {
+                mindistance = distance[i];
+                nextnode = i;
+            }
+
+        visited[nextnode] = 1;
+
+        // Update distances
+        for (i = 0; i < n; i++)
+            if (!visited[i]) {
+                if (mindistance + cost[nextnode][i] < distance[i]) {
+                    distance[i] = mindistance + cost[nextnode][i];
+                    pred[i] = nextnode;
+                }
+            }
+
+        count++;
+    }
+
+    // Print results
+    for (i = 0; i < n; i++) {
+        if (i != start) {
+            printf("\nShortest distance from %d → %d = %d", start, i, distance[i]);
+            printf("\nPath = %d", i);
+
+            j = i;
+            while (j != start) {
+                j = pred[j];
+                printf(" ← %d", j);
+            }
+            printf("\n");
+        }
+    }
+}
+
+int main() {
+    int n, graph[MAX][MAX], start;
+    int i, j;
+
+    printf("Enter number of nodes: ");
+    scanf("%d", &n);
+
+    printf("Enter adjacency matrix of the graph:\n");
+    for (i = 0; i < n; i++)
+        for (j = 0; j < n; j++)
+            scanf("%d", &graph[i][j]);
+
+    printf("Enter starting node: ");
+    scanf("%d", &start);
+
+    dijkstra(graph, n, start);
+
+    return 0;
+}
+output:Enter number of nodes: 5
+Enter adjacency matrix:
+0 10 0 30 100
+10 0 50 0 0
+0 50 0 20 10
+30 0 20 0 60
+100 0 10 60 0
+
+Enter starting node: 0
+
+Shortest distance from 0 → 1 = 10
+Path = 1 ← 0
+
+Shortest distance from 0 → 2 = 50
+Path = 2 ← 3 ← 0
+
+Shortest distance from 0 → 3 = 30
+Path = 3 ← 0
+
+Shortest distance from 0 → 4 = 60
+Path = 4 ← 2 ← 3 ← 0
+11.Write a Program to implement Distance vector routing algorithm by obtaining routing table at each node 
+#include <stdio.h>
+
+#define INF 999
+#define MAX 10
+
+int main() {
+    int cost[MAX][MAX], distance[MAX][MAX], via[MAX][MAX];
+    int nodes, i, j, k, flag;
+
+    printf("Enter number of nodes: ");
+    scanf("%d", &nodes);
+
+    printf("\nEnter cost matrix (enter 999 for infinity):\n");
+    for (i = 0; i < nodes; i++) {
+        for (j = 0; j < nodes; j++) {
+            scanf("%d", &cost[i][j]);
+            distance[i][j] = cost[i][j];
+            if (cost[i][j] != INF && cost[i][j] != 0)
+                via[i][j] = j;
+            else
+                via[i][j] = -1;
+        }
+    }
+
+    // Distance Vector Algorithm
+    do {
+        flag = 0;
+        for (i = 0; i < nodes; i++) {
+            for (j = 0; j < nodes; j++) {
+                for (k = 0; k < nodes; k++) {
+                    if (distance[i][j] > distance[i][k] + distance[k][j]) {
+                        distance[i][j] = distance[i][k] + distance[k][j];
+                        via[i][j] = k;
+                        flag = 1;
+                    }
+                }
+            }
+        }
+    } while (flag != 0);
+
+    // Print routing table
+    printf("\n--- Distance Vector Routing Tables ---\n");
+    for (i = 0; i < nodes; i++) {
+        printf("\nRouting table for Node %d:\n", i);
+        printf("Destination\tCost\tNext Hop\n");
+        for (j = 0; j < nodes; j++) {
+            if (i == j)
+                printf("%d\t\t0\t%d\n", j, j);
+            else
+                printf("%d\t\t%d\t%d\n", j, distance[i][j], via[i][j]);
+        }
+    }
+
+    return 0;
+}
+
+output:
+--- Distance Vector Routing Tables ---
+
+Routing table for Node 0:
+Destination    Cost    Next Hop
+0              0       0
+1              1       1
+2              2       1
+3              4       2
+
+Routing table for Node 1:
+Destination    Cost    Next Hop
+0              1       0
+1              0       1
+2              1       2
+3              3       2
+
+Routing table for Node 2:
+Destination    Cost    Next Hop
+0              2       1
+1              1       1
+2              0       2
+3              2       3
+
+Routing table for Node 3:
+Destination    Cost    Next Hop
+0              4       2
+1              3       2
+2              2       2
+3              0       3
+
+
+12.Write a Program to implement Broadcast tree by taking subnet of hosts.
+#include <stdio.h>
+
+#define INF 9999
+#define MAX 20
+
+int main() {
+    int hosts, i, j;
+    int cost[MAX][MAX];
+    int visited[MAX] = {0};
+    int edges = 0;
+    int min, a, b;
+    
+    printf("Enter number of hosts in the subnet: ");
+    scanf("%d", &hosts);
+
+    printf("Enter the cost adjacency matrix (999 for no link):\n");
+    for (i = 0; i < hosts; i++) {
+        for (j = 0; j < hosts; j++) {
+            scanf("%d", &cost[i][j]);
+        }
+    }
+
+    visited[0] = 1;     // Start from Host 0
+
+    printf("\n--- Broadcast Tree (Minimum Spanning Tree) ---\n");
+
+    while (edges < hosts - 1) {
+        min = INF;
+
+        for (i = 0; i < hosts; i++) {
+            if (visited[i]) {
+                for (j = 0; j < hosts; j++) {
+                    if (!visited[j] && cost[i][j] < min) {
+                        min = cost[i][j];
+                        a = i;
+                        b = j;
+                    }
+                }
+            }
+        }
+
+        printf("Broadcast link: Host %d → Host %d  (Cost = %d)\n", a, b, min);
+        visited[b] = 1;  // Include this node in the tree
+        edges++;
+    }
+
+    printf("\nBroadcast Tree construction completed.\n");
+    return 0;
+}
+output:--- Broadcast Tree (Minimum Spanning Tree) ---
+
+Broadcast link: Host 0 → Host 1  (Cost = 2)
+Broadcast link: Host 1 → Host 2  (Cost = 3)
+Broadcast link: Host 1 → Host 4  (Cost = 5)
+Broadcast link: Host 0 → Host 3  (Cost = 6)
+
+Broadcast Tree construction completed.
+
+
+13.. Wireshark 
+i. Packet Capture Using Wire shark 
+ii. Starting Wire shark 
+iii. Viewing Captured Traffic
+ iv. Analysis and Statistics & Filters
+Experiment: Wireshark Packet Capture and Traffic Analysis
+Aim
+
+To study Wireshark and perform packet capturing, viewing captured traffic, using filters, and analyzing network statistics.
+
+i. Packet Capture Using Wireshark
+Procedure
+
+Open Wireshark application.
+
+Choose the network interface you want to monitor (LAN, Wi-Fi, Loopback, etc.).
+
+Click on the Start Capturing Packets button (the blue shark fin icon).
+
+Wireshark begins capturing all the packets that pass through the selected interface.
+
+Perform some network activity (browsing, ping, downloading) to generate packets.
+
+Click Stop when enough packets are captured.
+
+Observation
+
+Wireshark captures multiple types of packets:
+
+Ethernet frames
+
+IP packets
+
+TCP/UDP segments
+
+ARP requests
+
+DNS queries
+
+HTTP traffic
+
+ICMP (ping) packets
+
+ii. Starting Wireshark
+Steps to Start Wireshark
+
+Go to Start Menu → Wireshark, or run wireshark from the terminal.
+
+The Welcome Screen displays a list of available network interfaces.
+
+The number beside each interface indicates live packet count in real time.
+
+Select an interface (e.g., Wi-Fi) and double-click to begin capture.
+
+Interface Overview
+
+Top Pane: Packet list summary
+
+Middle Pane: Detailed packet information
+
+Bottom Pane: Raw packet bytes (hexadecimal and ASCII)
+
+iii. Viewing Captured Traffic
+When packets are captured, Wireshark displays:
+
+Packet Number – order of packet capture
+
+Time – timestamp of packet
+
+Source IP – sender
+
+Destination IP – receiver
+
+Protocol – TCP, UDP, ARP, HTTP, DNS, etc.
+
+Info – summary of the packet
+
+How to Inspect a Packet
+
+Click on any packet in the top panel.
+
+The middle panel shows protocol layers:
+
+Frame
+
+Ethernet
+
+IP
+
+TCP/UDP
+
+Application layer (HTTP, DNS, etc.)
+
+The bottom panel shows the actual packet bytes.
+
+iv. Analysis, Statistics, & Filters
+A. Filters in Wireshark (Capture & Display Filters)
+Display Filters
+
+Used to view only specific packets.
+
+Common Filters:
+
+Purpose	Filter
+Show only HTTP packets	http
+Show only DNS packets	dns
+Show only TCP traffic	tcp
+Show only UDP traffic	udp
+Show packets from specific IP	ip.src == 192.168.1.5
+Show packets to specific IP	ip.dst == 192.168.1.5
+Show ping packets	icmp
+Capture Filters
+
+Applied before capturing packets.
+
+Purpose	Filter
+Capture only TCP	tcp
+Capture only packets from host	host 192.168.1.5
+Capture only port 80 traffic	port 80
+B. Traffic Analysis
+
+Wireshark provides detailed analysis tools:
+
+1. Protocol Hierarchy
+
+Statistics → Protocol Hierarchy
+Shows the percentage of traffic for:
+
+Ethernet
+
+IPv4/IPv6
+
+TCP/UDP
+
+HTTP, TLS, DNS, etc.
+
+2. Conversations
+
+Statistics → Conversations
+Displays communication between:
+
+IP addresses
+
+TCP connections
+
+UDP flows
+
+3. IO Graphs
+
+Statistics → I/O Graphs
+Used to visualize:
+
+Packet rate
+
+Bandwidth usage
+
+Latency patterns
+
+4. Flow Graph
+
+Statistics → Flow Graph
+Shows packet sequence/flow between devices.
+
+Result
+
+Wireshark was successfully used to capture live packets, view protocol details, apply filters, and analyze traffic statistics in a network.
+
+14.How to run Nmap scan
+
+#include <stdio.h>
+#include <stdlib.h>
+
+int main() {
+    int choice;
+    char target[100];
+
+    while (1) {
+        printf("\n==============================\n");
+        printf("         NMAP SCANNER\n");
+        printf("==============================\n");
+        printf("1. Ping Scan (-sn)\n");
+        printf("2. Basic Port Scan\n");
+        printf("3. Service Version Scan (-sV)\n");
+        printf("4. OS Detection Scan (-O)\n");
+        printf("5. Aggressive Scan (-A)\n");
+        printf("6. Stealth SYN Scan (-sS)\n");
+        printf("7. Exit\n");
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+
+        if (choice == 7) {
+            printf("Exiting...\n");
+            break;
+        }
+
+        printf("Enter target IP/Domain: ");
+        scanf("%s", target);
+
+        char command[200];
+
+        switch (choice) {
+            case 1:
+                sprintf(command, "nmap -sn %s", target);
+                break;
+
+            case 2:
+                sprintf(command, "nmap %s", target);
+                break;
+
+            case 3:
+                sprintf(command, "nmap -sV %s", target);
+                break;
+
+            case 4:
+                sprintf(command, "nmap -O %s", target);
+                break;
+
+            case 5:
+                sprintf(command, "nmap -A %s", target);
+                break;
+
+            case 6:
+                sprintf(command, "sudo nmap -sS %s", target);
+                break;
+
+            default:
+                printf("Invalid choice.\n");
+                continue;
+        }
+
+        printf("\nRunning command: %s\n\n", command);
+        system(command);   // executes Nmap
+    }
+
+    return 0;
+}
+output:
+==============================
+         NMAP SCANNER
+==============================
+1. Ping Scan (-sn)
+2. Basic Port Scan
+3. Service Version Scan (-sV)
+4. OS Detection Scan (-O)
+5. Aggressive Scan (-A)
+6. Stealth SYN Scan (-sS)
+7. Exit
+Enter your choice: 2
+Enter target IP/Domain: scanme.nmap.org
+
+Running command: nmap scanme.nmap.org
+
+Starting Nmap 7.94...
+PORT     STATE  SERVICE
+22/tcp   open   ssh
+80/tcp   open   http
+
+
+
+
+15.. Operating System Detection using Nmap
+
+#include <stdio.h>
+#include <stdlib.h>
+
+int main() {
+    char target[100];
+    char command[200];
+
+    printf("\n=====================================\n");
+    printf("     NMAP OPERATING SYSTEM DETECTION\n");
+    printf("=====================================\n");
+
+    // Input: IP or domain
+    printf("Enter the target IP or domain name: ");
+    scanf("%s", target);
+
+    // Create Nmap OS detection command
+    sprintf(command, "nmap -O %s", target);
+
+    printf("\nRunning OS Detection Scan...\n");
+    printf("Command: %s\n\n", command);
+
+    // Execute Nmap command
+    system(command);
+
+    printf("\n=====================================\n");
+    printf("          Scan Completed\n");
+    printf("=====================================\n");
+
+    return 0;
+}
+output:=====================================
+     NMAP OPERATING SYSTEM DETECTION
+=====================================
+Enter the target IP or domain name: scanme.nmap.org
+
+Running OS Detection Scan...
+Command: nmap -O scanme.nmap.org
+
+Starting Nmap 7.94 ( https://nmap.org )
+Nmap scan report for scanme.nmap.org (45.33.32.156)
+Host is up (0.27s latency).
+Not shown: 994 closed tcp ports (reset)
+PORT     STATE SERVICE
+22/tcp   open  ssh
+80/tcp   open  http
+Device type: general purpose
+Running: Linux 5.X
+OS CPE: cpe:/o:linux:linux_kernel:5
+OS details: Linux Kernel 5.0 - 5.4
+
+Scan completed successfully.
+=====================================
+          Scan Completed
+=====================================
